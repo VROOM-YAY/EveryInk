@@ -1,0 +1,125 @@
+      <!-- ================= SUB-VIEW 4: QUICK TOOLS / EQUIPMENT ================= -->
+      <div id="convertSubView-tools" class="hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+          <div class="text-center max-w-2xl mx-auto space-y-1.5">
+            <h3 class="text-2xl font-extrabold text-white">Equipment &amp; Quick Utilities</h3>
+            <p class="text-sm text-slate-400">High-speed dedicated utilities for instant transformations.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Tool 1: MIDI to WAV -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-[#5046e6]/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-[#5046e6]/10 text-[#818cf8] flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-music"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">MIDI to WAV Synthesizer</h4>
+                <p class="text-xs text-slate-400">Upload any .mid / .midi file and render it into acoustic piano or synth WAV audio.</p>
+              </div>
+              <button type="button" onclick="openQuickTool('midi-to-wav')" class="w-full py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white">
+                Launch Synthesizer
+              </button>
+            </div>
+
+            <!-- Tool 2: PDF to Text -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-red-500/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">PDF Text &amp; Markdown Extractor</h4>
+                <p class="text-xs text-slate-400">Extract clean UTF-8 text from any multi-page PDF document without formatting garbage.</p>
+              </div>
+              <button type="button" onclick="openQuickTool('pdf-to-txt')" class="w-full py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white">
+                Extract PDF Text
+              </button>
+            </div>
+
+            <!-- Tool 3: Text to PDF -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-file-lines"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">Markdown / Text to PDF</h4>
+                <p class="text-xs text-slate-400">Compile your notes or markdown documentation into crisp, printable PDF pages.</p>
+              </div>
+              <button type="button" onclick="openQuickTool('txt-to-pdf')" class="w-full py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white">
+                Build PDF
+              </button>
+            </div>
+
+            <!-- Tool 4: CSV to Excel -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-table"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">CSV to Excel (.xlsx) Formatter</h4>
+                <p class="text-xs text-slate-400">Format raw CSV tables into styled Microsoft Excel spreadsheets with styled headers.</p>
+              </div>
+              <button type="button" onclick="openQuickTool('csv-to-xlsx')" class="w-full py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white">
+                Convert to Excel
+              </button>
+            </div>
+
+            <!-- Tool 5: Excel to JSON/CSV -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-code"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">Excel to JSON / CSV Extractor</h4>
+                <p class="text-xs text-slate-400">Extract worksheets from Excel workbooks directly into structured JSON or clean CSV.</p>
+              </div>
+              <button type="button" onclick="openQuickTool('xlsx-to-json')" class="w-full py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white">
+                Convert Excel to JSON
+              </button>
+            </div>
+
+            <!-- Tool 6: Images to PDF -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-purple-500/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-images"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">Image to Vector SVG / PDF</h4>
+                <p class="text-xs text-slate-400">Wrap photos into clean SVG containers or compile into a single PDF document.</p>
+              </div>
+              <button type="button" onclick="openQuickTool('img-to-pdf')" class="w-full py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white">
+                Convert Image
+              </button>
+            </div>
+
+            <!-- Tool 7: Image to Text (Universal OCR) -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-[#5046e6]/10 text-[#818cf8] flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-file-lines"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">Convert Image To Text</h4>
+                <p class="text-xs text-slate-400">Offline OCR engine with auto-cascade for pixel fonts, handwriting, documents and dark mode screenshots.</p>
+              </div>
+              <button type="button" onclick="setConvertSubNav('ocr')" class="w-full py-2 rounded-lg text-xs font-bold bg-[#5046e6] hover:bg-[#4338ca] text-white">
+                Open Image to Text
+              </button>
+            </div>
+
+            <!-- Tool 8: GIF to Sprite Sheet -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500/40 transition-all space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="w-10 h-10 rounded-lg bg-[#5046e6]/10 text-[#818cf8] flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-film"></i>
+                </div>
+                <h4 class="text-sm font-bold text-white">GIF to Sprite Sheet</h4>
+                <p class="text-xs text-slate-400">Decompose animated GIFs into customizable sprite sheets with tile padding, custom grid, and JSON manifests.</p>
+              </div>
+              <button type="button" onclick="setConvertSubNav('spritesheet')" class="w-full py-2 rounded-lg text-xs font-bold bg-[#5046e6] hover:bg-[#4338ca] text-white">
+                Open Sprite Sheet Tool
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>

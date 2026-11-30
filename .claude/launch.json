@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "everyink-engine",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set PYTHONPATH=src&& set EVERYINK_PORT=8765&& .venv\\Scripts\\python.exe -m everyink --serve"],
+      "port": 8765
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EveryInk</title>
+  <link rel="icon" type="image/png" href="/ui/icon-tile.png">
+  <link rel="stylesheet" href="/ui/vendor/fontawesome/fa.css?v=__V__">
+  <link rel="stylesheet" href="/ui/css/utilities.css?v=__V__">
+  <link rel="stylesheet" href="/ui/css/app.css?v=__V__">
+</head>
+<body>
+  <div class="ei-app">
+
+    <!-- Left rail: every tool is one click away -->
+    <aside class="ei-rail" aria-label="Tools">
+      <div class="ei-brand">
+        <img src="/ui/mark.png" alt="" width="40" height="40">
+        <span class="ei-wordmark">EveryInk</span>
+      </div>
+
+      <!-- Drawn by js/rail.js: categories the person can rename, reorder, collapse and fill by dragging -->
+      <nav class="ei-nav" id="eiNav" aria-label="Tools"></nav>
+
+      <div class="ei-rail-bottom">
+        <button type="button" class="ei-nav-item" id="eiSettingsBtn" onclick="eiSettings.open()" aria-haspopup="dialog" aria-controls="eiSettingsVeil" title="Settings (fullscreen)">
+          <i class="fa-solid fa-gear"></i><span>Settings</span>
+        </button>
+        <p class="ei-rail-foot">Everything runs on this computer. No account, nothing uploaded.</p>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <div class="ei-main">
+      <header class="ei-head">
+        <div class="ei-head-text">
+          <h1 id="eiToolTitle">All tools</h1>
+          <p id="eiToolBlurb"></p>
+        </div>
+        <button type="button" class="ei-saved-btn" id="eiSavedBtn" onclick="ctsDownloadManager.toggle()" aria-haspopup="dialog" aria-controls="eiSavedDrawer">
+          <i class="fa-solid fa-download"></i>
+          <span>Saved files</span>
+          <span class="ei-saved-count" id="eiSavedCount" hidden>0</span>
+        </button>
+        <!-- Fullscreen has no title bar: these two only show then -->
+        <div class="ei-fs-only ei-fs-bar">
+          <button type="button" class="ei-icon-btn" onclick="eiFullscreen.set(false)" title="Leave fullscreen (Alt+Enter)" aria-label="Leave fullscreen"><i class="fa-solid fa-compress"></i></button>
+          <button type="button" class="ei-icon-btn ei-close-app" onclick="eiCloseApp()" title="Close EveryInk (Alt+F4)" aria-label="Close EveryInk"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </header>
+
+      <main class="ei-stage" id="eiStage">
+        <!-- Shown above the big panel tools; the tool kit draws its own -->
+        <button type="button" class="kit-back" id="eiPanelBack" hidden><i class="fa-solid fa-arrow-left"></i><span></span></button>
+<!-- PANELS_SLOT -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Saved files drawer -->
+  <div class="ei-drawer-veil" id="eiDrawerVeil" hidden onclick="ctsDownloadManager.close()"></div>
+  <aside class="ei-drawer" id="eiSavedDrawer" role="dialog" aria-label="Saved files" hidden>
+    <div class="ei-drawer-head">
+      <h2>Saved files</h2>
+      <button type="button" class="ei-icon-btn" onclick="ctsDownloadManager.close()" aria-label="Close saved files"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="ei-drawer-list" id="eiSavedList"></div>
+    <div class="ei-drawer-foot">
+      <button type="button" class="ei-btn ei-btn-line" id="eiSavedClearBtn" onclick="ctsDownloadManager.clearAll()">Clear list</button>
+      <span>Clearing the list does not delete your files.</span>
+    </div>
+  </aside>
+
+  <!-- Message dialog (replaces the system alert box) -->
+  <div class="ei-dialog-veil" id="eiDialogVeil" hidden>
+    <div class="ei-dialog" role="alertdialog" aria-modal="true" aria-labelledby="eiDialogTitle" aria-describedby="eiDialogMessage">
+      <h2 id="eiDialogTitle">EveryInk</h2>
+      <p id="eiDialogMessage"></p>
+      <div class="ei-dialog-actions">
+        <button type="button" class="ei-btn ei-btn-line" id="eiDialogCancel" hidden>Cancel</button>
+        <button type="button" class="ei-btn ei-btn-ink" id="eiDialogOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="ei-dialog-veil" id="eiSettingsVeil" hidden>
+    <div class="ei-dialog ei-settings" role="dialog" aria-modal="true" aria-labelledby="eiSettingsTitle">
+      <div class="ei-settings-head">
+        <h2 id="eiSettingsTitle">Settings</h2>
+        <button type="button" class="ei-icon-btn" onclick="eiSettings.close()" aria-label="Close settings"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <p class="ei-settings-group">Window</p>
+      <label class="ei-switch-row" for="eiFullscreenToggle">
+        <span class="ei-switch-text">
+          <strong>Fullscreen</strong>
+          <span>Fill the whole screen with no title bar. EveryInk remembers this for the next start.</span>
+        </span>
+        <input type="checkbox" id="eiFullscreenToggle" class="ei-switch" role="switch">
+      </label>
+      <p class="ei-settings-hint">Shortcut: press <kbd>Alt</kbd> + <kbd>Enter</kbd> (or <kbd>F11</kbd>) any time to switch fullscreen on or off.</p>
+
+      <p class="ei-settings-group">Sidebar</p>
+      <div class="ei-switch-row ei-plain-row">
+        <span class="ei-switch-text">
+          <strong>Your categories</strong>
+          <span>Drag any tool from a tool list into a category to keep it in the sidebar. Drag items to move them, drag a category name to reorder. Right-click a tool or a category for more, or use <em>New category</em> under the list.</span>
+        </span>
+        <button type="button" class="ei-btn ei-btn-line" onclick="eiRail.resetAsk()">Reset</button>
+      </div>
+
+      <div class="ei-dialog-actions">
+        <button type="button" class="ei-btn ei-btn-ink" onclick="eiSettings.close()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Name a sidebar category (new or rename) -->
+  <div class="ei-dialog-veil" id="eiNameVeil" hidden>
+    <form class="ei-dialog" id="eiNameForm" role="dialog" aria-modal="true" aria-labelledby="eiNameTitle" autocomplete="off">
+      <h2 id="eiNameTitle">New category</h2>
+      <label class="ei-field-label" for="eiNameInput">Name</label>
+      <input type="text" id="eiNameInput" class="ei-input" maxlength="32" spellcheck="false">
+      <p class="ei-field-label" id="eiNameChipsLabel">Or pick one</p>
+      <div class="ei-chips" id="eiNameChips" aria-labelledby="eiNameChipsLabel"></div>
+      <div class="ei-dialog-actions">
+        <button type="button" class="ei-btn ei-btn-line" id="eiNameCancel">Cancel</button>
+        <button type="submit" class="ei-btn ei-btn-ink" id="eiNameOk">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="ei-menu" id="eiRailMenu" role="menu" hidden></div>
+
+  <div class="ei-toast" id="eiToast" role="status" aria-live="polite" hidden></div>
+
+<!-- MODALS_SLOT -->
+
+  <script>window.EI_RAIL_SAVED = __EI_RAIL__;</script>
+  <script src="/ui/js/shell.js?v=__V__"></script>
+  <script src="/ui/js/rail.js?v=__V__"></script>
+<!-- SCRIPTS_SLOT -->
+  <script>eiBoot();</script>
+</body>
+</html>

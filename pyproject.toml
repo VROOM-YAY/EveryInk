@@ -1,0 +1,31 @@
+[project]
+name = "everyink"
+version = "1.2.0"
+description = "EveryInk - Remove Background and Convert & Compress Files as one small offline desktop app."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "imageio-ffmpeg>=0.5.1",
+    "mido>=1.3.0",
+    "numpy>=1.26",
+    "openpyxl>=3.1.2",
+    "pillow>=10.3",
+    "pillow-heif>=1.8.1",
+    "pillow-jxl-plugin>=1.3.8",
+    "pypdf>=4.2",
+    "pypdfium2>=5.15.2",
+    "python-docx>=1.1.0",
+    "python-multipart>=0.0.9",
+    "pywebview>=6.0",
+    # Image to text on macOS: Apple's built-in Vision text recognition
+    "pyobjc-framework-vision>=10; sys_platform == 'darwin'",
+    "scipy>=1.11",
+    "segno>=1.6.6",
+    "soundfile>=0.12.1",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
+
+# EveryInk runs straight from src/ (see run.bat), so there is nothing to build or install.
+[tool.uv]
+package = false

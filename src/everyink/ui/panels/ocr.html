@@ -1,0 +1,121 @@
+      <!-- ================= SUB-VIEW: CONVERT IMAGE TO TEXT (UNIVERSAL OCR) ================= -->
+      <div id="convertSubView-ocr" class="hidden space-y-6">
+        
+        <!-- Main Card & Staging Box -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+
+          <!-- The Dropzone -->
+          <input type="file" id="ocrFileInput" accept="image/*" multiple class="hidden">
+          
+          <div id="ocrDropzone" onclick="triggerOcrFileSelect(event)" 
+               ondragover="handleOcrDragOver(event)" ondragleave="handleOcrDragLeave(event)" ondrop="handleOcrDrop(event)"
+               class="convert-dropzone rounded-2xl p-8 sm:p-10 text-center cursor-pointer relative transition-all group flex flex-col justify-center items-center min-h-[268px]">
+            
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#5046e6]/10 border border-[#5046e6]/30 flex items-center justify-center text-[#818cf8] text-3xl mb-3 shadow-inner group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            
+            <h4 class="text-base font-bold text-white mb-1">
+              Drop images here or <span class="text-[#818cf8] underline decoration-[#818cf8]/50 hover:decoration-[#818cf8]">browse files</span>
+            </h4>
+            <p class="text-xs text-slate-400 max-w-md mx-auto mb-3">
+              PNG, JPG, WebP, GIF, BMP, TIFF, SVG, ICO. Select multiple images to scan them in separate categories. You can also paste screenshots directly (<kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[10px]">Ctrl+V</kbd>).
+            </p>
+
+            <!-- 1-Click Demo Samples -->
+            <div class="flex items-center justify-center gap-2 flex-wrap pt-2" onclick="event.stopPropagation()">
+              <span class="text-[11px] font-semibold text-slate-500">Quick Test Samples:</span>
+              <button type="button" onclick="loadOcrDemoSample('standard')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+                Printed Page
+              </button>
+              <button type="button" onclick="loadOcrDemoSample('pixel')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30">
+                Retro Pixel Font
+              </button>
+              <button type="button" onclick="loadOcrDemoSample('scribble')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30">
+                Handwritten Scribble
+              </button>
+              <button type="button" onclick="loadOcrDemoSample('darkmode')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-[#818cf8] border border-[#5046e6]/30">
+                Dark Mode IDE
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Queue Preview Container -->
+          <div id="ocrQueueSection" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                <i class="fa-solid fa-images text-[#818cf8]"></i>
+                <span>Ready to Scan</span>
+                <span id="ocrQueueCountBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-[#5046e6]/15 text-[#818cf8] border border-[#5046e6]/30">0 images</span>
+              </h4>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="triggerOcrFileSelect(event)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
+                  <i class="fa-solid fa-plus mr-1"></i>Add More
+                </button>
+                <button type="button" onclick="clearOcrQueue()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-rose-400">
+                  <i class="fa-solid fa-trash-can mr-1"></i>Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Staged Images Grid -->
+            <div id="ocrStagedGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+
+            <!-- Scan Action Button Bar with Top-to-Bottom, Paragraph Spacing Options -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+              <div class="flex items-center gap-2 flex-wrap">
+                <!-- Top-to-Bottom Reading & Paragraph Spacing Toggle -->
+                <label for="ocrParagraphSpacingToggle" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500/50 cursor-pointer transition-all select-none group shadow-inner" title="Reads text strictly from top to bottom and preserves natural paragraph spacing between blocks">
+                  <input type="checkbox" id="ocrParagraphSpacingToggle" checked class="w-4 h-4 rounded text-[#0055ff] bg-slate-900 border-slate-700 focus:ring-[#0055ff] focus:ring-offset-0 cursor-pointer">
+                  <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrows-up-down text-blue-400 text-xs"></i>
+                    <span class="text-xs font-semibold text-slate-300 group-hover:text-white">Top-to-Bottom &amp; Paragraph Spacing</span>
+                  </div>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">Layout</span>
+                </label>
+              </div>
+
+              <!-- Scan Action Button -->
+              <button type="button" id="ocrScanBtn" onclick="runOcrScan()" class="px-8 py-3 rounded-xl font-extrabold text-sm bg-[#5046e6] hover:bg-[#4338ca] text-white shadow-xl shadow-[#5046e6]/35 flex items-center justify-center gap-2.5 transition-all hover:scale-105 cursor-pointer">
+                <span id="ocrScanBtnText">Scan Text</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results View (Category created for each image if more than one) -->
+        <div id="ocrResultsContainer" class="hidden space-y-6">
+          
+          <!-- Batch Actions Header Bar -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#5046e6]/15 text-[#818cf8] flex items-center justify-center text-lg">
+                <i class="fa-solid fa-check-double"></i>
+              </div>
+              <div>
+                <h3 id="ocrResultsSummaryTitle" class="text-sm font-extrabold text-white">Extracted Text</h3>
+                <p id="ocrResultsSummarySub" class="text-xs text-slate-400">0 images processed</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+
+              <button type="button" id="ocrCopyAllBtn" onclick="copyAllOcrText()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#5046e6] hover:bg-[#4338ca] text-white shadow-md shadow-[#5046e6]/30 flex items-center gap-1.5 transition-all cursor-pointer">
+                <i class="fa-solid fa-copy"></i>
+                <span id="ocrCopyAllBtnText">Copy All Text</span>
+              </button>
+              <button type="button" onclick="downloadAllOcrText()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 border border-slate-700 cursor-pointer">
+                <i class="fa-solid fa-download"></i>
+                <span>Download All .TXT</span>
+              </button>
+              <button type="button" onclick="clearOcrResults()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer" title="Clear all results">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Image Categories List -->
+          <div id="ocrCardsList" class="space-y-6"></div>
+        </div>
+      </div>

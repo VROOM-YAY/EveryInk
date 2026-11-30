@@ -1,0 +1,352 @@
+      <!-- ================= SUB-VIEW 2: SMART FILE COMPRESSOR ================= -->
+
+
+
+      <div id="convertSubView-compress" class="hidden space-y-6">
+
+
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+
+
+
+          <div class="text-center max-w-2xl mx-auto space-y-1.5">
+
+
+
+            <h3 class="text-2xl font-extrabold text-white">File Compressor</h3>
+
+
+
+            <p class="text-sm text-slate-400">Shrink images, audio, PDFs and files with smart optimization while preserving visual &amp; acoustic quality.</p>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- Settings Bar -->
+
+
+
+          <div class="p-4 bg-slate-950/70 border border-slate-800 rounded-xl space-y-4">
+
+
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+
+
+
+              <div class="flex items-center gap-2">
+
+
+
+                <span class="text-xs font-bold text-slate-300">Compression Profile:</span>
+
+
+
+                <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800 flex-wrap gap-1">
+
+
+
+                  <button type="button" onclick="setCompressProfile('balanced')" id="compProfileBtn-balanced" class="px-3 py-1 rounded-md text-xs font-bold bg-[#5046e6] text-white shadow">Balanced (Default)</button>
+
+
+
+                  <button type="button" onclick="setCompressProfile('ultra')" id="compProfileBtn-ultra" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">Maximum Size Reduction</button>
+
+
+
+                  <button type="button" onclick="setCompressProfile('high')" id="compProfileBtn-high" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">High Quality</button>
+
+
+
+                  <button type="button" onclick="setCompressProfile('custom')" id="compProfileBtn-custom" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">Custom Target Size</button>
+
+
+
+                </div>
+
+
+
+              </div>
+
+
+
+              <div class="flex items-center gap-3">
+
+
+
+                <div class="flex items-center gap-1.5 text-xs">
+
+
+
+                  <span class="text-slate-400 font-medium">Quality:</span>
+
+
+
+                  <input type="range" id="compressQualityRange" min="15" max="95" value="75" oninput="onCompressQualityInput(this.value)" class="w-28 accent-[#5046e6]">
+
+
+
+                  <span id="compressQualityVal" class="font-mono text-[#818cf8] font-bold w-9">75%</span>
+
+
+
+                </div>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+
+
+
+
+            <!-- Custom Target Size Reduction Option & Quality Warning -->
+
+
+
+            <div id="compressCustomSizeBox" class="space-y-2 pt-3 border-t border-slate-800/80">
+
+
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+
+
+
+                <div class="flex items-center gap-2.5">
+
+
+
+                  <span class="font-bold text-slate-300">Target Size Reduction:</span>
+
+
+
+                  <input type="range" id="compressTargetReductionRange" min="15" max="90" value="50" oninput="onCompressReductionInput(this.value)" class="w-40 accent-[#5046e6]">
+
+
+
+                  <span id="compressTargetReductionVal" class="font-mono text-[#818cf8] font-bold px-2 py-0.5 rounded bg-[#5046e6]/10 border border-[#5046e6]/30">50% Smaller</span>
+
+
+
+                </div>
+
+
+
+                <span class="text-[11px] text-slate-400 font-mono" id="compressApproxSizeNote">Target output size ~50% of original</span>
+
+
+
+              </div>
+
+
+
+              
+
+
+
+              <!-- Warning Banner -->
+
+
+
+              <div id="compressReductionWarning" class="p-3 rounded-xl text-xs flex items-start gap-2.5 bg-[#5046e6]/10 border border-[#5046e6]/30 text-slate-200 transition-all">
+
+
+
+                <i id="compressReductionWarningIcon" class="fa-solid fa-circle-info text-[#818cf8] mt-0.5 shrink-0 text-sm"></i>
+
+
+
+                <div class="space-y-0.5">
+
+
+
+                  <span id="compressReductionWarningTitle" class="font-bold text-white">Balanced compression selected:</span>
+
+
+
+                  <p id="compressReductionWarningText" class="text-slate-300 leading-relaxed">Preserves visual clarity and acoustic fidelity with standard compression.</p>
+
+
+
+                </div>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- Compressor Dropzone -->
+
+
+
+          <input type="file" id="compressFileInput" multiple class="hidden">
+
+
+
+          <div id="compressDropzone" class="convert-dropzone rounded-2xl p-8 sm:p-10 text-center cursor-pointer relative"
+
+
+
+               onclick="triggerCompressFileSelect(event)"
+
+
+
+               ondragover="handleCompressDragOver(event)" ondragleave="handleCompressDragLeave(event)" ondrop="handleCompressDrop(event)">
+
+
+
+            <div class="max-w-md mx-auto space-y-3 pointer-events-none">
+
+
+
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-[#5046e6]/10 border border-[#5046e6]/30 flex items-center justify-center text-[#818cf8] text-2xl">
+
+
+
+                <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
+
+
+
+              </div>
+
+
+
+              <div>
+
+
+
+                <button type="button" id="compressSelectFileBtn" onclick="triggerCompressFileSelect(event)" class="pointer-events-auto px-6 py-2.5 rounded-xl bg-[#5046e6] hover:bg-[#4338ca] text-white font-bold text-sm shadow-lg shadow-[#5046e6]/30 inline-flex items-center gap-2 cursor-pointer select-none">
+
+
+
+                  <i class="fa-solid fa-file-zipper"></i>
+
+
+
+                  <span>Select Files to Compress</span>
+
+
+
+                </button>
+
+
+
+                <p class="text-xs text-slate-400 mt-2">Drop images, MP3/WAV audio, PDFs, or documents</p>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- Compressor Queue Container -->
+
+
+
+          <div id="compressQueueContainer" class="hidden space-y-3 pt-2">
+
+
+
+            <div class="flex items-center justify-between p-3 bg-slate-950/70 border border-slate-800 rounded-xl">
+
+
+
+              <span class="text-xs font-bold text-slate-300">Compressed Results:</span>
+
+
+
+              <div class="flex items-center gap-2">
+
+
+
+                <button type="button" onclick="compressAllQueuedFiles()" id="compressAllBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#5046e6] hover:bg-[#4338ca] text-white shadow shadow-[#5046e6]/30">
+
+
+
+                  <i class="fa-solid fa-play mr-1"></i>Compress All
+
+
+
+                </button>
+
+
+
+                <button type="button" onclick="clearCompressQueue()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-rose-400 hover:bg-rose-500/10">
+
+
+
+                  <i class="fa-solid fa-trash-can mr-1"></i>Clear
+
+
+
+                </button>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+            <div id="compressQueueList" class="space-y-2.5"></div>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+
+
+
+
+

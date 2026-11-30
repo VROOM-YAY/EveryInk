@@ -1,0 +1,62 @@
+#!/bin/sh
+# EveryInk launcher for Linux (installed as /usr/bin/everyink; the menu entry runs it).
+#  1. EveryInk's window is drawn by WebKitGTK. If it is missing, say so and offer its download
+#     page (the Linux variant of the "WebView2 is missing" prompt), before anything else.
+#  2. First start (and after an update): set up EveryInk's private Python packages in
+#     ~/.local/share/EveryInk/venv, on top of the system's Python and GTK bindings. Needs
+#     internet once, like the Windows installer.
+#  3. Start EveryInk.
+set -u
+APP=/usr/lib/everyink
+PY=/usr/bin/python3
+VERSION=$(cat "$APP/version")
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/EveryInk"
+VENV="$DATA/venv"
+LOG="$DATA/setup.log"
+export PYTHONPATH="$APP/src"
+mkdir -p "$DATA"
+
+alert() {
+    if command -v zenity >/dev/null 2>&1; then zenity --error --title=EveryInk --width=420 --text="$1" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then kdialog --title EveryInk --error "$1" 2>/dev/null
+    else echo "$1" >&2; fi
+}
+
+if ! "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
+    alert "EveryInk needs Python 3.11 or newer, which this system does not have."
+    exit 1
+fi
+
+# 1. WebKitGTK (the check and the prompt live in the app itself; they need only the standard library)
+"$PY" -c 'import sys, everyink as e
+if not e.webkitgtk_available():
+    e._ask_for_webkitgtk()
+    sys.exit(3)' || exit 1
+
+# 2. Private packages
+setup() {
+    rm -rf "$VENV" &&
+    "$PY" -m venv --system-site-packages "$VENV" &&
+    "$VENV/bin/python" -m pip install --disable-pip-version-check --no-input -r "$APP/requirements.txt" &&
+    echo "$VERSION" > "$VENV/.everyink-version"
+}
+if [ "$(cat "$VENV/.everyink-version" 2>/dev/null)" != "$VERSION" ]; then
+    rm -f "$DATA/.setup-ok"
+    if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+        ( setup >"$LOG" 2>&1 && touch "$DATA/.setup-ok" ) |
+            zenity --progress --pulsate --auto-close --no-cancel --title=EveryInk --width=420 \
+                --text="Setting up EveryInk. This happens once and needs the internet..." 2>/dev/null
+    else
+        echo "Setting up EveryInk (first start only, needs the internet)..."
+        setup 2>&1 | tee "$LOG" && [ -f "$VENV/.everyink-version" ] && touch "$DATA/.setup-ok"
+    fi
+    if [ ! -f "$DATA/.setup-ok" ]; then
+        alert "EveryInk could not finish setting up. Check the internet connection and start it again.
+
+Details: $LOG"
+        exit 1
+    fi
+fi
+
+# 3. Start
+exec "$VENV/bin/python" -m everyink "$@"

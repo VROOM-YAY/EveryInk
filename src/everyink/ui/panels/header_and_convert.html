@@ -1,0 +1,132 @@
+    <!-- ================= TAB: CONVERT ANYTHING (UNIVERSAL FILE CONVERTER & COMPRESSOR) ================= -->
+    <section id="panel-convert" class="tab-panel space-y-6">
+
+
+      <!-- ================= SUB-VIEW 1: UNIVERSAL CONVERTER ================= -->
+      <div id="convertSubView-convert" class="space-y-6">
+        <!-- Hero & Dropzone Box -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+          <div class="text-center max-w-2xl mx-auto space-y-2">
+            <h3 class="text-2xl font-extrabold text-white">File Converter</h3>
+            <p class="text-sm text-slate-400">Convert audio, MIDI, video, pictures, PDFs, documents and spreadsheets easily &amp; privately.</p>
+          </div>
+
+          <!-- The Big FreeConvert-Style Dropzone -->
+          <input type="file" id="convertFileInput" multiple class="hidden">
+          <div id="convertDropzone" class="convert-dropzone rounded-2xl p-8 sm:p-12 text-center cursor-pointer relative"
+               onclick="triggerConvertFileSelect(event)"
+               ondragover="handleConvertDragOver(event)" ondragleave="handleConvertDragLeave(event)" ondrop="handleConvertDrop(event)">
+            <div class="max-w-md mx-auto space-y-4 pointer-events-none">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-[#5046e6]/10 border border-[#5046e6]/30 flex items-center justify-center text-[#818cf8] text-3xl shadow-inner">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+              <div>
+                <button type="button" id="convertSelectFileBtn" onclick="triggerConvertFileSelect(event)" class="pointer-events-auto px-6 py-3 rounded-xl bg-[#5046e6] hover:bg-[#4338ca] text-white font-bold text-sm shadow-lg shadow-[#5046e6]/30 inline-flex items-center gap-2.5 transition-transform hover:scale-105 cursor-pointer select-none">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <span>Select Files</span>
+                </button>
+                <p class="text-xs text-slate-400 mt-2">or drag &amp; drop files here (Batch conversion supported)</p>
+              </div>
+              <!-- Quick 1-Click Samples -->
+              <div class="pt-2 flex flex-wrap items-center justify-center gap-2" onclick="event.stopPropagation()">
+                <span class="text-[11px] text-slate-500">Try demo file:</span>
+                <button type="button" onclick="loadConvertSample('audio_scale')" class="text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-[#818cf8] border border-[#5046e6]/30 px-2.5 py-1 rounded-lg transition-colors">
+                  <i class="fa-solid fa-music mr-1"></i>Audio Scale (.wav)
+                </button>
+                <button type="button" onclick="loadConvertSample('photo_png')" class="text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-pink-300 border border-pink-500/30 px-2.5 py-1 rounded-lg transition-colors">
+                  <i class="fa-solid fa-image mr-1"></i>Sample Image (.png)
+                </button>
+                <button type="button" onclick="loadConvertSample('sales_csv')" class="text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-lg transition-colors">
+                  <i class="fa-solid fa-table mr-1"></i>Sample Data (.csv)
+                </button>
+                <button type="button" onclick="loadConvertSample('notes_md')" class="text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg transition-colors">
+                  <i class="fa-solid fa-file-lines mr-1"></i>Sample Doc (.md)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- The FreeConvert Post-Upload Table Card (media_1792837430022_757515c0.png Replica) -->
+          <div id="convertQueueContainer" class="hidden space-y-0">
+            <!-- Top Tab: Add More Files (media_1792837430022_757515c0.png top left) -->
+            <div class="flex items-center justify-between pb-0">
+              <div class="inline-flex rounded-t-xl overflow-hidden border border-b-0 border-indigo-500/40 bg-indigo-950/50 shadow-sm">
+                <input type="file" id="convertAddMoreInput" multiple class="hidden">
+                <button type="button" id="convertAddMoreBtn" onclick="triggerConvertFileSelect(event)" class="px-5 py-2.5 text-xs font-bold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 inline-flex items-center gap-2 cursor-pointer transition-colors select-none">
+                  <i class="fa-solid fa-file-circle-plus text-sm"></i>
+                  <span>Add More Files</span>
+                  <span class="w-px h-3.5 bg-indigo-500/30 mx-1"></span>
+                  <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+              </div>
+
+              <!-- Top Right: Batch format quick setter -->
+              <div class="flex items-center gap-2 pb-1.5">
+                <span class="text-xs text-slate-400">Convert all to:</span>
+                <button type="button" onclick="openFormatModalForBatch()" class="px-3 py-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 font-bold font-mono text-xs inline-flex items-center gap-2 transition-all cursor-pointer">
+                  <span id="convertBatchFormatLabel">Select</span>
+                  <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Table Card Container with white/slate background & crisp borders -->
+            <div class="border border-indigo-500/30 rounded-b-2xl rounded-tr-2xl bg-slate-900 shadow-2xl overflow-hidden">
+              <!-- Queue Items List -->
+              <div id="convertQueueList" class="divide-y divide-slate-800"></div>
+
+              <!-- Footer Bar (media_1792837430022_757515c0.png bottom footer) -->
+              <div class="bg-slate-950/80 border-t border-slate-800 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span id="convertQueueCountFooter" class="text-sm font-semibold text-slate-300">Added 0 files</span>
+                  <button type="button" onclick="clearConvertQueue()" class="text-xs text-slate-500 hover:text-rose-400 transition-colors">
+                    (Clear all)
+                  </button>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" onclick="downloadAllConvertedZip()" id="convertDownloadZipBtn" class="hidden px-5 py-2.5 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition-all cursor-pointer">
+                    <i class="fa-solid fa-file-zipper"></i>
+                    <span>Download All (.ZIP)</span>
+                  </button>
+                  <button type="button" onclick="convertAllQueuedFiles()" id="convertAllBtn" class="px-8 py-3 rounded-xl font-extrabold text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl shadow-indigo-600/35 flex items-center gap-2.5 transition-all hover:scale-105 cursor-pointer">
+                    <span id="convertAllBtnText">Convert</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Cards (Screenshot 2 Replica) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-800/80">
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-regular fa-file"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-white">Convert Any File</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">Supports 50+ formats across Audio, MIDI, Video, Pictures, PDFs, Excel, CSV &amp; Archives.</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-bolt"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-white">Instant Local Engine</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">Fast offline processing without cloud queue delays or file size throttling.</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-lg bg-[#5046e6]/15 border border-[#5046e6]/30 text-[#818cf8] flex items-center justify-center text-lg shrink-0 shadow-sm">
+                <i class="fa-solid fa-music"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-white">Full MIDI Transcription</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">Never lose MIDI! Audio-to-MIDI pitch detection, chord analysis &amp; Piano Roll preview.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+

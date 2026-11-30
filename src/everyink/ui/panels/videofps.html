@@ -1,0 +1,274 @@
+      <!-- ================= SUB-VIEW: VIDEO TO FRAMES & CHANGE VIDEO FRAME RATE ================= -->
+      <div id="convertSubView-videofps" class="hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+          
+          <!-- Dropzone (When No Video Loaded) -->
+          <input type="file" id="videoFpsFileInput" accept="video/*,.mp4,.webm,.mkv,.avi,.mov,.flv,.wmv,.ts,.3gp,.ogv,.m4v" class="hidden">
+          
+          <div id="videoFpsDropzone" onclick="triggerVideoFpsFileSelect(event)"
+               ondragover="handleVideoFpsDragOver(event)" ondragleave="handleVideoFpsDragLeave(event)" ondrop="handleVideoFpsDrop(event)"
+               class="convert-dropzone rounded-2xl p-8 sm:p-10 text-center cursor-pointer relative transition-all group flex flex-col justify-center items-center min-h-[268px]">
+            
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#5046e6]/10 border border-[#5046e6]/30 flex items-center justify-center text-[#818cf8] text-3xl mb-3 shadow-inner group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-clapperboard"></i>
+            </div>
+            
+            <h4 class="text-base font-bold text-white mb-1">
+              Drop any video here or <span class="text-[#818cf8] underline decoration-[#818cf8]/50 hover:decoration-[#818cf8]">browse files</span>
+            </h4>
+            <p class="text-xs text-slate-400 max-w-md mx-auto mb-3">
+              Supports MP4, WebM, MKV, AVI, MOV, FLV, WMV, TS, 3GP. Reduce frame rate with intelligent motion sampling (min 1 FPS) or extract each frame as PNG, JPG, WebP, or BMP.
+            </p>
+
+            <!-- 1-Click Interactive Demo Video Samples -->
+            <div class="flex items-center justify-center gap-2 flex-wrap pt-2" onclick="event.stopPropagation()">
+              <span class="text-[11px] font-semibold text-slate-500">Demo Videos:</span>
+              <button type="button" onclick="loadVideoFpsDemoSample('clock')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30">
+                ⏱️ 30 FPS Motion Clock
+              </button>
+              <button type="button" onclick="loadVideoFpsDemoSample('speed')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30">
+                60 FPS High Speed
+              </button>
+              <button type="button" onclick="loadVideoFpsDemoSample('cinema')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30">
+                24 FPS Cinema Slate
+              </button>
+            </div>
+          </div>
+
+          <!-- Staged Video Workspace & Controls -->
+          <div id="videoFpsWorkspace" class="hidden space-y-6">
+            
+            <!-- Metadata & Action Top Bar -->
+            <div class="px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 flex items-center justify-between flex-wrap gap-3">
+              <div class="flex items-center gap-3.5 flex-wrap font-mono">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-file-video text-[#818cf8]"></i> <strong id="videoFpsMetaFilename" class="text-white font-sans truncate max-w-xs">video.mp4</strong></span>
+                <span>Size: <strong id="videoFpsMetaSize" class="text-white">0 MB</strong></span>
+                <span>Duration: <strong id="videoFpsMetaDuration" class="text-white">00:00:00</strong></span>
+                <span>Original FPS: <strong id="videoFpsMetaOriginalFps" class="text-amber-300">30.0 fps</strong></span>
+                <span>Resolution: <strong id="videoFpsMetaResolution" class="text-white">1920x1080</strong></span>
+                <span id="videoFpsMetaAudioBadge" class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Audio Synced</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="triggerVideoFpsFileSelect(event)" class="text-xs text-indigo-400 hover:text-indigo-300 font-sans font-semibold">
+                  <i class="fa-solid fa-repeat mr-1"></i>Change Video
+                </button>
+                <button type="button" onclick="clearVideoFpsWorkspace()" class="text-xs text-slate-500 hover:text-rose-400 font-sans ml-2">
+                  <i class="fa-solid fa-trash-can mr-1"></i>Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Two-Column Control & Preview Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              
+              <!-- Left: Tuning Controls & Action Buttons -->
+              <div class="lg:col-span-5 space-y-5">
+                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
+                  
+                  <!-- Target FPS Control with Slider & Min Limit 1 FPS -->
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label for="videoFpsTargetInput" class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-gauge-high text-[#818cf8]"></i>
+                        <span>Target Frame Rate (FPS)</span>
+                      </label>
+                      <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#5046e6]/20 text-[#818cf8] border border-[#5046e6]/40">
+                        <span id="videoFpsTargetDisplay">12</span> FPS
+                      </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                      <input type="range" id="videoFpsSlider" min="1" max="60" value="12" step="1"
+                             oninput="onVideoFpsSliderChanged(this.value)"
+                             class="flex-1 accent-[#5046e6] cursor-pointer">
+                      <input type="number" id="videoFpsTargetInput" min="1" max="120" value="12" step="1"
+                             onchange="onVideoFpsInputChanged(this.value)"
+                             class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-[#5046e6]">
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-1 flex items-center justify-between">
+                      <span>Lowest limit: <strong>1 FPS</strong> (1 frame per second)</span>
+                      <span id="videoFpsReductionEstimate" class="text-[#818cf8] font-mono">-60% frames</span>
+                    </p>
+
+                    <!-- Quick Preset Buttons -->
+                    <div class="flex items-center gap-1.5 flex-wrap mt-2.5">
+                      <button type="button" onclick="setVideoFpsPreset(1)" class="video-fps-preset-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80" title="Lowest limit: 1 frame every second (ideal for slideshows & stop motion)">1 FPS (Min)</button>
+                      <button type="button" onclick="setVideoFpsPreset(5)" class="video-fps-preset-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80">5 FPS (Retro)</button>
+                      <button type="button" onclick="setVideoFpsPreset(10)" class="video-fps-preset-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80">10 FPS (Anime)</button>
+                      <button type="button" onclick="setVideoFpsPreset(12)" class="video-fps-preset-btn active px-2 py-1 rounded-md text-[11px] font-semibold bg-[#5046e6]/20 text-[#818cf8] border border-[#5046e6]/50">12 FPS (Animation)</button>
+                      <button type="button" onclick="setVideoFpsPreset(15)" class="video-fps-preset-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80">15 FPS (Lo-Fi)</button>
+                      <button type="button" onclick="setVideoFpsPreset(24)" class="video-fps-preset-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80">24 FPS (Cinema)</button>
+                    </div>
+                  </div>
+
+                  <!-- Frame Selection Strategy (Making video make sense, not just choosing random frames) -->
+                  <div class="pt-3 border-t border-slate-800/80">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <i class="fa-solid fa-brain text-[#818cf8]"></i>
+                      <span>Frame Selection Strategy</span>
+                    </label>
+                    <select id="videoFpsModeSelect" onchange="onVideoFpsStrategyChanged()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#5046e6]">
+                      <option value="smart" selected>Smart Motion Sampling (Recommended: Drops stills, captures real motion, keeps audio in perfect sync)</option>
+                      <option value="exact">⏱️ Exact Uniform Interval (Strict mathematical cadence at 1/FPS intervals)</option>
+                      <option value="scene">Keyframe &amp; Scene Changes (Focuses on action moments and camera cuts)</option>
+                      <option value="blend">Motion-Blended (Averages sub-frames for smooth cinematic motion blur)</option>
+                    </select>
+                    <p id="videoFpsModeExplanation" class="text-[11px] text-slate-400 mt-1">
+                      Intelligently removes redundant duplicate frames and aligns every frame to active motion while preserving audio lip-sync.
+                    </p>
+                  </div>
+
+                  <!-- Image Format for Extracted Frames -->
+                  <div class="pt-3 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-images text-[#818cf8]"></i>
+                        <span>Extracted Frame Format</span>
+                      </label>
+                      <span class="text-[10px] text-slate-500">Download each or batch as .ZIP</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                      <label class="cursor-pointer">
+                        <input type="radio" name="videoFrameFormat" value="png" checked class="hidden peer" onchange="onVideoFrameFormatChanged('png')">
+                        <div class="p-2 rounded-lg bg-slate-900 border border-slate-700 peer-checked:border-[#5046e6] peer-checked:bg-[#5046e6]/15 text-center text-xs font-bold peer-checked:text-[#818cf8] text-slate-300 transition-all">
+                          PNG
+                          <span class="block text-[9px] font-normal opacity-70">Lossless</span>
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="videoFrameFormat" value="jpg" class="hidden peer" onchange="onVideoFrameFormatChanged('jpg')">
+                        <div class="p-2 rounded-lg bg-slate-900 border border-slate-700 peer-checked:border-[#5046e6] peer-checked:bg-[#5046e6]/15 text-center text-xs font-bold peer-checked:text-[#818cf8] text-slate-300 transition-all">
+                          JPG
+                          <span class="block text-[9px] font-normal opacity-70">Compact</span>
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="videoFrameFormat" value="webp" class="hidden peer" onchange="onVideoFrameFormatChanged('webp')">
+                        <div class="p-2 rounded-lg bg-slate-900 border border-slate-700 peer-checked:border-[#5046e6] peer-checked:bg-[#5046e6]/15 text-center text-xs font-bold peer-checked:text-[#818cf8] text-slate-300 transition-all">
+                          WEBP
+                          <span class="block text-[9px] font-normal opacity-70">Modern</span>
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="videoFrameFormat" value="bmp" class="hidden peer" onchange="onVideoFrameFormatChanged('bmp')">
+                        <div class="p-2 rounded-lg bg-slate-900 border border-slate-700 peer-checked:border-[#5046e6] peer-checked:bg-[#5046e6]/15 text-center text-xs font-bold peer-checked:text-[#818cf8] text-slate-300 transition-all">
+                          BMP
+                          <span class="block text-[9px] font-normal opacity-70">Raw Raster</span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Two Primary Combined Action Buttons -->
+                  <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+                    <button type="button" id="videoRenderFpsBtn" onclick="runVideoChangeFps()"
+                            class="w-full py-3 px-4 rounded-xl font-extrabold text-sm bg-[#5046e6] hover:bg-[#4338ca] text-white shadow-lg shadow-[#5046e6]/25 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                      <i class="fa-solid fa-film"></i>
+                      <span>Change Video Frame Rate</span>
+                    </button>
+                    <button type="button" id="videoExtractFramesBtn" onclick="runVideoExtractFrames()"
+                            class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-[rgb(0,85,255)] hover:bg-[rgb(0,70,215)] text-white shadow-lg shadow-[rgb(0,85,255)]/25 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                      <i class="fa-solid fa-photo-film"></i>
+                      <span>Extract All Frames (<span class="videoSelectedFormatLabel">PNG</span>)</span>
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Right: Interactive Video Player & Processed Comparison -->
+              <div class="lg:col-span-7 space-y-4">
+                
+                <!-- Player View Box -->
+                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span id="videoPlayerModeBadge" class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-play text-[#818cf8]"></i>
+                        <span>Original Video Player</span>
+                      </span>
+                      <span id="videoFpsPlayerFpsBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">30.0 fps</span>
+                    </div>
+
+                    <!-- Toggle between Original and Processed (if available) -->
+                    <div id="videoFpsViewToggleBox" class="hidden flex items-center gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+                      <button type="button" id="videoToggleSourceBtn" onclick="toggleVideoFpsPlayerView('source')" class="px-2.5 py-1 rounded text-xs font-bold bg-[#5046e6] text-white">Original</button>
+                      <button type="button" id="videoToggleProcessedBtn" onclick="toggleVideoFpsPlayerView('processed')" class="px-2.5 py-1 rounded text-xs font-semibold text-slate-400 hover:text-white">Processed (<span id="videoToggleProcessedFpsLabel">12</span> FPS)</button>
+                    </div>
+                  </div>
+
+                  <!-- Video Element -->
+                  <div class="relative rounded-xl overflow-hidden bg-black/90 aspect-video flex items-center justify-center border border-slate-800">
+                    <video id="videoFpsPlayer" controls playsinline class="w-full h-full object-contain"></video>
+                    <div id="videoFpsProcessingSpinner" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-center p-4 z-20">
+                      <i class="fa-solid fa-spinner fa-spin text-3xl text-[#818cf8] mb-2"></i>
+                      <p id="videoFpsProcessingText" class="text-sm font-bold text-white">Encoding Video at New Frame Rate...</p>
+                      <p class="text-xs text-slate-400 mt-1">Smart motion sampling &amp; audio synchronization in progress</p>
+                    </div>
+                  </div>
+
+                  <!-- Download Processed Video Banner -->
+                  <div id="videoFpsDownloadBanner" class="hidden p-3 rounded-xl bg-[#5046e6]/10 border border-[#5046e6]/30 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                      <div>
+                        <div class="text-xs font-bold text-white">New Frame Rate Video Ready</div>
+                        <div class="text-[11px] text-slate-400" id="videoFpsOutputStats">Encoded at 12 FPS • 1.4 MB</div>
+                      </div>
+                    </div>
+                    <a id="videoFpsDownloadLink" href="#" download="video_lower_fps.mp4"
+                       class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#5046e6] hover:bg-[#4338ca] text-white shadow-md shadow-[#5046e6]/30 flex items-center gap-2 transition-all">
+                      <i class="fa-solid fa-download"></i>
+                      <span>Download Video (.mp4)</span>
+                    </a>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- Frames Gallery Section (When Extracted) -->
+            <div id="videoFramesGalleryContainer" class="hidden space-y-4 pt-2 border-t border-slate-800/80">
+              
+              <div class="flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-[#5046e6]/15 text-[#818cf8] flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-images"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-extrabold text-white">
+                      Extracted Video Frames (<span id="videoFramesTotalCount">0</span>)
+                    </h3>
+                    <p class="text-[11px] text-slate-400" id="videoFramesSummarySub">
+                      Captured at 12 FPS • Format: PNG
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Batch Actions for Frames -->
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" id="videoDownloadAllZipBtn" onclick="downloadAllVideoFramesZip()"
+                          class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#5046e6] hover:bg-[#4338ca] text-white shadow-md shadow-[#5046e6]/30 flex items-center gap-2 transition-all cursor-pointer">
+                    <i class="fa-solid fa-file-zipper"></i>
+                    <span>Download All Frames (.ZIP)</span>
+                  </button>
+                  <button type="button" onclick="clearExtractedFrames()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Clear frames">
+                    <i class="fa-solid fa-trash-can mr-1"></i>Clear Frames
+                  </button>
+                </div>
+              </div>
+
+              <!-- Responsive Grid of Frames -->
+              <div id="videoFramesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-h-[500px] overflow-y-auto p-1 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                <!-- Dynamically populated frame cards -->
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+

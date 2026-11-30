@@ -1,0 +1,169 @@
+    <!-- Conversion Settings Modal (Gear icon) -->
+  <div id="convertSettingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-gear text-indigo-400"></i>
+          <h4 class="text-sm font-bold text-white">Conversion Settings</h4>
+        </div>
+        <button type="button" onclick="closeFileSettingsModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="convertSettingsFileName" class="text-xs text-slate-300 font-mono font-semibold truncate"></p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Target Format</label>
+          <span id="convertSettingsTargetFmt" class="font-mono font-bold text-indigo-400 uppercase text-sm">MP3</span>
+        </div>
+        <div id="convertSettingsAudioFields" class="space-y-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Audio to MIDI / Audio Mode</label>
+            <select id="convertSettingsAudioMode" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white">
+              <option value="melody">Melody / Lead Vocal (Monophonic)</option>
+              <option value="polyphonic">Polyphonic / Chords</option>
+              <option value="bass">Bassline / Low Frequency</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Tempo / BPM: <span id="convertSettingsBpmVal" class="text-indigo-400 font-bold">120</span></label>
+            <input type="range" id="convertSettingsBpm" min="50" max="220" value="120" oninput="document.getElementById('convertSettingsBpmVal').textContent = this.value" class="w-full accent-indigo-500">
+          </div>
+        </div>
+        <div id="convertSettingsImageFields" class="space-y-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Image Quality: <span id="convertSettingsQualityVal" class="text-indigo-400 font-bold">85%</span></label>
+            <input type="range" id="convertSettingsQuality" min="20" max="100" value="85" oninput="document.getElementById('convertSettingsQualityVal').textContent = this.value + '%'" class="w-full accent-indigo-500">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Resize Scale</label>
+            <select id="convertSettingsResize" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white">
+              <option value="100">100% (Original Dimensions)</option>
+              <option value="75">75% Scale</option>
+              <option value="50">50% Scale</option>
+              <option value="25">25% Scale</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button type="button" onclick="saveFileSettingsModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow cursor-pointer">
+          Apply Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Info Modal (Code icon) -->
+  <div id="convertInfoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-code text-indigo-400"></i>
+          <h4 class="text-sm font-bold text-white">File Information &amp; Pipeline</h4>
+        </div>
+        <button type="button" onclick="closeFileInfoModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="convertInfoModalContent" class="space-y-2 text-xs font-mono text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- ================= INCOMPATIBLE CONVERSION & ERROR MODAL ================= -->
+  <div id="convertIncompatibleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-amber-500/30 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h4 id="incompatModalTitle" class="text-sm font-bold text-white">Incompatible Conversion</h4>
+        </div>
+        <button type="button" onclick="closeIncompatibleModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between text-xs font-mono">
+          <span id="incompatModalFileName" class="text-white font-bold truncate">filename.jpg</span>
+          <span id="incompatModalRoute" class="text-amber-400 font-bold shrink-0">JPG &rarr; MP3</span>
+        </div>
+
+        <div>
+          <h5 class="text-xs font-bold text-slate-300 mb-1">Why this conversion is not possible:</h5>
+          <p id="incompatModalReason" class="text-xs text-slate-300 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+            Still images consist of pixel color coordinates and dimensions, not sound waves, audio frequencies, or musical notes.
+          </p>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <h5 class="text-xs font-bold text-emerald-400">What is possible with this file:</h5>
+          <div id="incompatModalPossibleList" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button type="button" onclick="closeIncompatibleModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition-colors cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONVERT TARGET FORMAT PICKER MODAL (Screenshot 1 Replica) ================= -->
+  <div id="convertFormatModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <!-- Header with Output indicator and close button -->
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400">Output:</span>
+          <span id="convertModalCurrentFormat" class="text-sm font-mono font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/30">Select</span>
+        </div>
+        <button type="button" onclick="closeConvertFormatModal()" class="text-slate-400 hover:text-white text-lg p-1">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      </div>
+
+      <!-- Search bar (Screenshot 1: "Search Format") -->
+      <div class="p-3.5 border-b border-slate-800 bg-slate-950/40">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="convertFormatSearch" placeholder="Search Format (e.g. mp3, midi, pdf, webp, csv)..." 
+                 oninput="filterConvertModalFormats(this.value)"
+                 class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+        </div>
+      </div>
+
+      <!-- Two-column Modal Body: Left Categories / Right Grid -->
+      <div class="flex-1 flex overflow-hidden min-h-[300px]">
+        <!-- Left Categories Sidebar -->
+        <div class="w-44 border-r border-slate-800 bg-slate-950/50 p-2 space-y-1 overflow-y-auto">
+          <button type="button" onclick="selectModalCategory('audio')" id="modalCatBtn-audio" class="format-modal-cat-btn active">
+            <span><i class="fa-solid fa-music mr-2 text-xs"></i>Audio &amp; MIDI</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+          <button type="button" onclick="selectModalCategory('image')" id="modalCatBtn-image" class="format-modal-cat-btn">
+            <span><i class="fa-solid fa-image mr-2 text-xs"></i>Picture</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+          <button type="button" onclick="selectModalCategory('document')" id="modalCatBtn-document" class="format-modal-cat-btn">
+            <span><i class="fa-solid fa-file-lines mr-2 text-xs"></i>Document</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+          <button type="button" onclick="selectModalCategory('data')" id="modalCatBtn-data" class="format-modal-cat-btn">
+            <span><i class="fa-solid fa-table mr-2 text-xs"></i>Data &amp; Table</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+          <button type="button" onclick="selectModalCategory('archive')" id="modalCatBtn-archive" class="format-modal-cat-btn">
+            <span><i class="fa-solid fa-file-zipper mr-2 text-xs"></i>Archive</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+          <button type="button" onclick="selectModalCategory('video')" id="modalCatBtn-video" class="format-modal-cat-btn">
+            <span><i class="fa-solid fa-video mr-2 text-xs"></i>Video &amp; GIF</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+        </div>
+
+        <!-- Right Grid of Formats -->
+        <div class="flex-1 p-4 overflow-y-auto bg-slate-900/40">
+          <div id="convertFormatGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>

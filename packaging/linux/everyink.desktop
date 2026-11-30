@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=EveryInk
+GenericName=File and Picture Tools
+Comment=Remove backgrounds, convert and compress files, and around 300 small offline tools
+Exec=everyink
+Icon=everyink
+Terminal=false
+Categories=Graphics;Utility;
+Keywords=convert;compress;background;pixel;ocr;pdf;
+StartupWMClass=EveryInk

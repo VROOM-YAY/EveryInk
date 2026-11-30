@@ -1,0 +1,274 @@
+      <!-- ================= SUB-VIEW: IMAGE TO PIXEL ART / PIXELATED CONVERTER ================= -->
+      <div id="convertSubView-pixelart" class="hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+          
+          <!-- Dropzone (When No Image Loaded) -->
+          <input type="file" id="pixelArtFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tiff,.svg" class="hidden">
+          
+          <div id="pixelArtDropzone" onclick="triggerPixelArtFileSelect(event)"
+               ondragover="handlePixelArtDragOver(event)" ondragleave="handlePixelArtDragLeave(event)" ondrop="handlePixelArtDrop(event)"
+               class="convert-dropzone rounded-2xl p-8 sm:p-10 text-center cursor-pointer relative transition-all group flex flex-col justify-center items-center min-h-[268px]">
+            
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#5046e6]/10 border border-[#5046e6]/30 flex items-center justify-center text-[#818cf8] text-3xl mb-3 shadow-inner group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-border-all"></i>
+            </div>
+            
+            <h4 class="text-base font-bold text-white mb-1">
+              Drop any image here or <span class="text-[#818cf8] underline decoration-[#818cf8]/50 hover:decoration-[#818cf8]">browse files</span>
+            </h4>
+            <p class="text-xs text-slate-400 max-w-md mx-auto mb-3">
+              Converts your image into retro pixel art. The output preserves your original high resolution with sharp nearest-neighbor pixel blocks instead of shrinking into a tiny blurry file.
+            </p>
+
+            <!-- 1-Click Interactive Demo Samples -->
+            <div class="flex items-center justify-center gap-2 flex-wrap pt-2" onclick="event.stopPropagation()">
+              <span class="text-[11px] font-semibold text-slate-500">Demo Images:</span>
+              <button type="button" onclick="loadPixelArtDemoSample('sunset')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30 cursor-pointer">
+                Retro Landscape
+              </button>
+              <button type="button" onclick="loadPixelArtDemoSample('character')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 cursor-pointer">
+                8-Bit Cyber Hero
+              </button>
+              <button type="button" onclick="loadPixelArtDemoSample('apple')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 cursor-pointer">
+                Pixel Fruit
+              </button>
+            </div>
+          </div>
+
+          <!-- Staged Pixel Art Workspace & Controls (When Image Loaded) -->
+          <div id="pixelArtWorkspace" class="hidden space-y-6">
+            <!-- Metadata Top Bar -->
+            <div class="px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 flex items-center justify-between flex-wrap gap-3">
+              <div class="flex items-center gap-3.5 flex-wrap font-mono">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-image text-[#818cf8]"></i> <strong id="pixelArtMetaFilename" class="text-white font-sans truncate max-w-xs">image.png</strong></span>
+                <span>Original: <strong id="pixelArtMetaResolution" class="text-white">1920×1080</strong></span>
+                <span>Size: <strong id="pixelArtMetaSize" class="text-white">0 KB</strong></span>
+                <span>Pixel Grid: <strong id="pixelArtMetaGrid" class="text-amber-300">240×135 Blocks</strong></span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">100% High-Res Nearest-Neighbor</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="triggerPixelArtFileSelect(event)" class="text-xs text-indigo-400 hover:text-indigo-300 font-sans font-semibold cursor-pointer">
+                  <i class="fa-solid fa-repeat mr-1"></i>Change Image
+                </button>
+                <button type="button" onclick="clearPixelArtWorkspace()" class="text-xs text-slate-500 hover:text-rose-400 font-sans ml-2 cursor-pointer">
+                  <i class="fa-solid fa-trash-can mr-1"></i>Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Two-Column Studio Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              
+              <!-- Left Column: Controls (5 cols) -->
+              <div class="lg:col-span-5 space-y-5">
+                <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-5 shadow-lg">
+                  
+                  <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                    <div class="flex items-center gap-2">
+                      <i class="fa-solid fa-sliders text-[#818cf8]"></i>
+                      <h3 class="text-sm font-bold text-white uppercase tracking-wider">Pixel Art Controls</h3>
+                    </div>
+                    <button type="button" onclick="resetPixelArtSliders()" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center gap-1 transition-colors cursor-pointer" title="Reset all sliders to default">
+                      <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                      <span>Reset</span>
+                    </button>
+                  </div>
+
+                  <!-- The 4 Sliders Container (Matching user reference images media_1793248136060_364ba6d6.png) -->
+                  <div class="space-y-4 font-mono pixelart-sliders-box">
+                    
+                    <!-- Slider 1: Pixel Size (1 to 100) -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-300 font-medium">Pixel Size</span>
+                        <div class="flex items-center gap-1">
+                          <span id="pixelArtValueSize" class="text-indigo-400 font-bold min-w-[3ch] text-right">8</span>
+                          <span class="text-[10px] text-slate-500 font-sans">px</span>
+                        </div>
+                      </div>
+                      <input type="range" id="pixelArtSliderSize" min="1" max="100" value="8" step="1"
+                             oninput="onPixelArtSliderChanged()"
+                             class="w-full accent-[#5046e6] cursor-pointer">
+                    </div>
+
+                    <!-- Slider 2: Brightness (-100 to 200) -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-300 font-medium">Brightness</span>
+                        <span id="pixelArtValueBrightness" class="text-indigo-400 font-bold min-w-[4ch] text-right">0</span>
+                      </div>
+                      <input type="range" id="pixelArtSliderBrightness" min="-100" max="200" value="0" step="1"
+                             oninput="onPixelArtSliderChanged()"
+                             class="w-full accent-[#5046e6] cursor-pointer">
+                    </div>
+
+                    <!-- Slider 3: Contrast (-100 to 200) -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-300 font-medium">Contrast</span>
+                        <span id="pixelArtValueContrast" class="text-indigo-400 font-bold min-w-[4ch] text-right">0</span>
+                      </div>
+                      <input type="range" id="pixelArtSliderContrast" min="-100" max="200" value="0" step="1"
+                             oninput="onPixelArtSliderChanged()"
+                             class="w-full accent-[#5046e6] cursor-pointer">
+                    </div>
+
+                    <!-- Slider 4: Saturation (-100 to 200) -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-300 font-medium">Saturation</span>
+                        <span id="pixelArtValueSaturation" class="text-indigo-400 font-bold min-w-[4ch] text-right">0</span>
+                      </div>
+                      <input type="range" id="pixelArtSliderSaturation" min="-100" max="200" value="0" step="1"
+                             oninput="onPixelArtSliderChanged()"
+                             class="w-full accent-[#5046e6] cursor-pointer">
+                    </div>
+                  </div>
+
+                  <!-- Quick Presets -->
+                  <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                    <span class="text-xs font-semibold text-slate-400 block">Quick Presets</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button" onclick="applyPixelArtPreset('subtle')" class="pixelart-preset-btn px-2.5 py-1.5 rounded-lg text-xs text-left transition-all cursor-pointer">
+                        <span class="font-bold text-indigo-400 block">Subtle 4px</span>
+                        <span class="text-[10px] text-slate-400 font-mono">Size 4 • Clean</span>
+                      </button>
+                      <button type="button" onclick="applyPixelArtPreset('retro8bit')" class="pixelart-preset-btn px-2.5 py-1.5 rounded-lg text-xs text-left transition-all cursor-pointer">
+                        <span class="font-bold text-purple-400 block">Classic 8-Bit</span>
+                        <span class="text-[10px] text-slate-400 font-mono">Size 8 • +20 Cont</span>
+                      </button>
+                      <button type="button" onclick="applyPixelArtPreset('arcade16')" class="pixelart-preset-btn px-2.5 py-1.5 rounded-lg text-xs text-left transition-all cursor-pointer">
+                        <span class="font-bold text-cyan-400 block">Arcade 16px</span>
+                        <span class="text-[10px] text-slate-400 font-mono">Size 16 • High Sat</span>
+                      </button>
+                      <button type="button" onclick="applyPixelArtPreset('giant32')" class="pixelart-preset-btn px-2.5 py-1.5 rounded-lg text-xs text-left transition-all cursor-pointer">
+                        <span class="font-bold text-amber-400 block">Chunky 32px</span>
+                        <span class="text-[10px] text-slate-400 font-mono">Size 32 • Huge</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Optional Retro Color Palette Selection -->
+                  <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+                    <label for="pixelArtPaletteSelect" class="text-xs font-semibold text-slate-400 flex items-center justify-between">
+                      <span>Color Palette Limitation</span>
+                      <span class="text-[10px] font-mono text-slate-500">Optional</span>
+                    </label>
+                    <select id="pixelArtPaletteSelect" onchange="onPixelArtPaletteChanged()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-sans cursor-pointer">
+                      <option value="none" selected>Full Color (Modern True Color)</option>
+                      <option value="gameboy">GameBoy (4 Shades of Retro Green)</option>
+                      <option value="nes">NES 8-Bit (Classic Console 32-Color)</option>
+                      <option value="c64">Commodore 64 (16-Color Vintage)</option>
+                      <option value="mono">1-Bit Monochrome (Black &amp; White)</option>
+                    </select>
+                  </div>
+
+                  <!-- Export Format & Quality High-Res Guarantee Box -->
+                  <div class="p-3 rounded-xl pixelart-guarantee-box space-y-1.5 text-xs shadow-sm">
+                    <div class="flex items-center gap-2 font-bold pixelart-guarantee-header">
+                      <i class="fa-solid fa-circle-check pixelart-checklist-icon text-sm" style="color: var(--pixelart-check-color, #818cf8) !important;"></i>
+                      <span class="pixelart-guarantee-title">High-Resolution Guarantee</span>
+                    </div>
+                    <p class="text-[11px] leading-relaxed">
+                      The output image is rendered at your <strong>full original resolution</strong> (<span id="pixelArtInfoResolution">1920×1080</span>) using zero-blur nearest-neighbor pixel blocks so it never looks small or blurry when opened or shared.
+                    </p>
+                  </div>
+
+                  <!-- Download Buttons -->
+                  <div class="space-y-2 pt-2">
+                    <div class="flex items-center gap-2">
+                      <select id="pixelArtFormatSelect" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold font-mono text-white focus:outline-none focus:border-indigo-500 shrink-0 cursor-pointer">
+                        <option value="png" selected>PNG</option>
+                        <option value="jpeg">JPG</option>
+                        <option value="webp">WEBP</option>
+                      </select>
+                      <button type="button" onclick="downloadPixelArtImage()" class="flex-1 px-4 py-2.5 rounded-xl bg-[#5046e6] hover:bg-[#4338ca] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#5046e6]/25 transition-all cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download Pixel Art (High-Res)</span>
+                      </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="copyPixelArtToClipboard()" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                        <i class="fa-solid fa-copy text-slate-400"></i>
+                        <span id="pixelArtCopyBtnText">Copy Image</span>
+                      </button>
+                      <button type="button" onclick="downloadPixelArtLowResGrid()" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer" title="Download the raw 1:1 tiny grid sprite for game engines (e.g. 120×68 px)">
+                        <i class="fa-solid fa-cube text-slate-400"></i>
+                        <span>Low-Res Sprite</span>
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Right Column: Live Interactive Canvas Preview (7 cols) -->
+              <div class="lg:col-span-7 space-y-4">
+                <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3.5 shadow-lg">
+                  
+                  <!-- Preview Controls Bar -->
+                  <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye text-[#818cf8]"></i>
+                        <span>Live Preview</span>
+                      </span>
+                      <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-bold" id="pixelArtLiveBadge">
+                        Real-time 60 FPS
+                      </span>
+                    </div>
+
+                    <!-- View Mode Toggles & Zoom -->
+                    <div class="flex items-center gap-2">
+                      <div class="inline-flex rounded-lg bg-slate-900 border border-slate-800 p-0.5 text-xs">
+                        <button type="button" onclick="setPixelArtViewMode('pixel')" id="pixelArtViewBtn-pixel" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#5046e6] text-white transition-all cursor-pointer">Pixel Art</button>
+                        <button type="button" onclick="setPixelArtViewMode('split')" id="pixelArtViewBtn-split" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer">Split</button>
+                        <button type="button" onclick="setPixelArtViewMode('original')" id="pixelArtViewBtn-original" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer">Original</button>
+                      </div>
+                      <button type="button" id="pixelArtHoldOrigBtn" onmousedown="holdViewOriginal(true)" onmouseup="holdViewOriginal(false)" onmouseleave="holdViewOriginal(false)" ontouchstart="holdViewOriginal(true)" ontouchend="holdViewOriginal(false)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold select-none cursor-pointer" title="Press and hold to temporarily view original unpixelated image">
+                        Hold Original
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Canvas Viewport Box -->
+                  <div id="pixelArtCanvasViewport" class="relative bg-checkerboard rounded-xl border border-slate-800 p-2 flex items-center justify-center min-h-[360px] max-h-[580px] overflow-hidden select-none cursor-default">
+                    <!-- High-Res Pixel Art Canvas -->
+                    <canvas id="pixelArtCanvas" class="max-h-[540px] max-w-full w-auto h-auto object-contain rounded shadow-lg transition-all duration-75"></canvas>
+                    
+                    <!-- Draggable Interactive Split Divider Line & Knob (Active in Split mode) -->
+                    <div id="pixelArtSplitDivider" class="hidden absolute pointer-events-auto z-20 flex flex-col items-center justify-center select-none cursor-ew-resize touch-none" style="left: 50%; top: 0; bottom: 0; width: 40px; margin-left: -20px;">
+                      <!-- Vertical Guide Line -->
+                      <div class="w-0.5 h-full bg-[#818cf8] shadow-[0_0_8px_rgba(129,140,248,0.9)] pointer-events-none"></div>
+                      <!-- Draggable Center Handle Knob -->
+                      <div id="pixelArtSplitHandleKnob" class="pointer-events-auto absolute w-8 h-8 rounded-full bg-[#5046e6] border-2 border-white text-white flex items-center justify-center text-xs shadow-xl cursor-ew-resize hover:scale-110 active:scale-95 transition-transform select-none" title="Drag left or right to compare">
+                        <i class="fa-solid fa-arrows-left-right text-[11px] pointer-events-none"></i>
+                      </div>
+                    </div>
+
+                    <!-- Original Image Overlay (for Hold modes) -->
+                    <img id="pixelArtOriginalOverlay" class="hidden max-h-[540px] max-w-full w-auto h-auto object-contain rounded shadow-lg select-none pointer-events-none" alt="Original">
+                    
+                    <!-- Loading Indicator -->
+                    <div id="pixelArtLoading" class="hidden absolute inset-0 bg-slate-950/70 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-indigo-400 z-10">
+                      <i class="fa-solid fa-spinner fa-spin text-3xl"></i>
+                      <span class="text-xs font-semibold text-slate-200">Processing pixel art...</span>
+                    </div>
+                  </div>
+
+                  <!-- Bottom Canvas Info Bar -->
+                  <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-1 pt-1 flex-wrap gap-2">
+                    <span id="pixelArtCanvasDimensions">Resolution: 0×0 px</span>
+                    <span id="pixelArtBlockDimensions">Blocks: 0×0</span>
+                    <span class="text-indigo-400">Nearest-Neighbor Crisp Scaling</span>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>

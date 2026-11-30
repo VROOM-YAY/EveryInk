@@ -1,0 +1,178 @@
+      <!-- ================= SUB-VIEW 3: AUDIO TO MIDI STUDIO ================= -->
+      <div id="convertSubView-midi" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left Column: Audio Input & Pitch Tracking Tuning -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-[#5046e6]/15 border border-[#5046e6]/30 flex items-center justify-center text-[#818cf8] text-xl">
+                    <i class="fa-solid fa-music"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-white">Audio to MIDI Transcriber</h3>
+                    <p class="text-[11px] text-slate-400">Offline pitch detection &amp; musical notation</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#5046e6]/20 text-[#818cf8] border border-[#5046e6]/30">MIDI Pro</span>
+              </div>
+
+              <!-- Audio Dropzone -->
+              <div id="midiDropzone" class="convert-dropzone rounded-xl p-5 text-center cursor-pointer"
+                   ondragover="event.preventDefault()" ondrop="handleMidiDrop(event)">
+                <input type="file" id="midiFileInput" accept="audio/*,.wav,.mp3,.ogg,.flac,.aiff" class="hidden">
+                <label for="midiFileInput" id="midiSelectFileBtn" onclick="triggerMidiFileSelect(event)" class="space-y-2 block cursor-pointer select-none">
+                  <i class="fa-solid fa-file-audio text-[#818cf8] text-2xl pointer-events-none"></i>
+                  <p class="text-xs font-bold text-slate-200 pointer-events-none">Choose Audio File (.wav, .mp3, .ogg, .flac)</p>
+                  <p class="text-[10px] text-slate-500 pointer-events-none">or drop voice note, melody, solo instrument here</p>
+                </label>
+              </div>
+
+              <!-- Source Audio Player -->
+              <div id="midiAudioPlayerBox" class="hidden p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="midiAudioFilename" class="font-bold text-slate-200 truncate">audio.wav</span>
+                  <span id="midiAudioFilesize" class="text-slate-400 font-mono text-[10px]">1.2 MB</span>
+                </div>
+                <audio id="midiSourceAudio" controls class="w-full h-8"></audio>
+              </div>
+
+              <!-- Built-in Demo Presets -->
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Try Demo Audio</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="loadMidiSample('scale')" class="text-left p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-colors">
+                    <span class="block text-xs font-bold text-white">C Major Scale</span>
+                    <span class="block text-[10px] text-slate-400">8 Clean Melody Notes</span>
+                  </button>
+                  <button type="button" onclick="loadMidiSample('arpeggio')" class="text-left p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-colors">
+                    <span class="block text-xs font-bold text-white">Chord Arpeggio</span>
+                    <span class="block text-[10px] text-slate-400">Am-F-C-G Triads</span>
+                  </button>
+                  <button type="button" onclick="loadMidiSample('lead')" class="text-left p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-colors">
+                    <span class="block text-xs font-bold text-white">Synth Lead</span>
+                    <span class="block text-[10px] text-slate-400">Upbeat Synth Melody</span>
+                  </button>
+                  <button type="button" onclick="loadMidiSample('bass')" class="text-left p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-colors">
+                    <span class="block text-xs font-bold text-white">Bassline Groove</span>
+                    <span class="block text-[10px] text-slate-400">Low Frequencies (E1-A2)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Transcription Settings -->
+              <div class="space-y-3.5 pt-2 border-t border-slate-800/80">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Transcription Mode</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="setMidiMode('melody')" id="midiModeBtn-melody" class="p-2 rounded-lg text-xs font-bold bg-[#5046e6]/20 text-[#818cf8] border border-[#5046e6]/40 text-center">
+                      Melody / Solo Vocal
+                    </button>
+                    <button type="button" onclick="setMidiMode('polyphonic')" id="midiModeBtn-polyphonic" class="p-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-950 border border-slate-800 text-center">
+                      Polyphonic / Chords
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      Tempo: <span id="midiBpmLabel" class="text-[#818cf8] font-mono">120</span> BPM
+                    </label>
+                    <input type="range" id="midiBpmRange" min="50" max="220" value="120" oninput="document.getElementById('midiBpmLabel').textContent = this.value" class="w-full accent-[#5046e6]">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      Sensitivity: <span id="midiSensLabel" class="text-[#818cf8] font-mono">50%</span>
+                    </label>
+                    <input type="range" id="midiSensRange" min="10" max="90" value="50" oninput="document.getElementById('midiSensLabel').textContent = this.value + '%'" class="w-full accent-[#5046e6]">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Instrument Preview Patch</label>
+                  <select id="midiInstrumentSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option value="piano">Acoustic Grand Piano</option>
+                    <option value="bell">Music Box / Mallet Bell</option>
+                    <option value="synth">Synthesizer Lead</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Transcribe Button -->
+              <button type="button" onclick="runAudioToMidiConversion()" id="midiTranscribeBtn" class="w-full py-3 px-4 rounded-xl font-extrabold text-sm bg-[#5046e6] hover:bg-[#4338ca] text-white shadow-lg shadow-[#5046e6]/25 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Transcribe to MIDI (.mid)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Piano Roll Visualizer & Player -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-white">Piano Roll Visualizer</h3>
+                  <span id="midiDetectedBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Ready</span>
+                </div>
+                <!-- Playback controls -->
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="toggleMidiPlayback()" id="midiPlayBtn" disabled class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#5046e6] hover:bg-[#4338ca] text-white shadow flex items-center gap-1.5 disabled:opacity-40">
+                    <i id="midiPlayIcon" class="fa-solid fa-play"></i>
+                    <span id="midiPlayLabel">Play MIDI</span>
+                  </button>
+                  <button type="button" onclick="stopMidiPlayback()" id="midiStopBtn" disabled class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40">
+                    <i class="fa-solid fa-stop"></i>
+                  </button>
+                  <span id="midiTimeCounter" class="text-xs font-mono text-slate-400 px-2">0.0s / 0.0s</span>
+                </div>
+              </div>
+
+              <!-- Piano Roll Canvas -->
+              <div class="piano-roll-container relative h-72 rounded-xl">
+                <canvas id="midiPianoRollCanvas" class="w-full h-full block"></canvas>
+                <div id="midiPlaceholderNotice" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/60 pointer-events-none">
+                  <i class="fa-solid fa-music text-3xl text-slate-600 mb-2"></i>
+                  <p class="text-xs font-bold text-slate-400">No MIDI notes loaded yet</p>
+                  <p class="text-[11px] text-slate-600">Choose an audio file or click a demo sample on the left to transcribe notes onto this piano roll.</p>
+                </div>
+              </div>
+
+              <!-- Stats Cards Row -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                  <span class="block text-[10px] uppercase font-bold text-slate-500">Notes</span>
+                  <span id="midiStatNotes" class="text-sm font-mono font-bold text-[#818cf8]">0</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                  <span class="block text-[10px] uppercase font-bold text-slate-500">Duration</span>
+                  <span id="midiStatDuration" class="text-sm font-mono font-bold text-slate-200">0.0s</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                  <span class="block text-[10px] uppercase font-bold text-slate-500">Pitch Range</span>
+                  <span id="midiStatRange" class="text-sm font-mono font-bold text-slate-200 truncate">-</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                  <span class="block text-[10px] uppercase font-bold text-slate-500">BPM</span>
+                  <span id="midiStatBpm" class="text-sm font-mono font-bold text-emerald-400">120</span>
+                </div>
+              </div>
+
+              <!-- Export Buttons -->
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                <button type="button" onclick="copyMidiNotesJson()" id="midiCopyBtn" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 disabled:opacity-40">
+                  <i class="fa-solid fa-copy mr-1"></i>Copy JSON
+                </button>
+                <button type="button" onclick="exportMidiToWavAudio()" id="midiExportWavBtn" disabled class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow disabled:opacity-40">
+                  <i class="fa-solid fa-file-audio mr-1"></i>Synthesize WAV
+                </button>
+                <button type="button" onclick="downloadCurrentMidiFile()" id="midiDownloadMidBtn" disabled class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow disabled:opacity-40">
+                  <i class="fa-solid fa-download mr-1"></i>Download .MID
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+

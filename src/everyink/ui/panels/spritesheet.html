@@ -1,0 +1,210 @@
+      <!-- ================= SUB-VIEW: GIF TO SPRITE SHEET CONVERTER ================= -->
+      <div id="convertSubView-spritesheet" class="hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+          
+          <!-- Dropzone (When No File Loaded) -->
+          <input type="file" id="spriteFileInput" accept="image/gif,image/webp,image/png" class="hidden">
+          
+          <div id="spriteDropzone" onclick="triggerSpriteFileSelect(event)"
+               ondragover="handleSpriteDragOver(event)" ondragleave="handleSpriteDragLeave(event)" ondrop="handleSpriteDrop(event)"
+               class="convert-dropzone rounded-2xl p-8 sm:p-10 text-center cursor-pointer relative transition-all group flex flex-col justify-center items-center min-h-[268px]">
+            
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#5046e6]/10 border border-[#5046e6]/30 flex items-center justify-center text-[#818cf8] text-3xl mb-3 shadow-inner group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-film"></i>
+            </div>
+            
+            <h4 class="text-base font-bold text-white mb-1">
+              Drop animated GIF here or <span class="text-[#818cf8] underline decoration-[#818cf8]/50 hover:decoration-[#818cf8]">browse files</span>
+            </h4>
+            <p class="text-xs text-slate-400 max-w-md mx-auto mb-3">
+              Supports animated GIF, WebP, and APNG files. Extracts frames and stitches them into custom layout sprite sheets with tile margins and game engine metadata.
+            </p>
+
+            <!-- 1-Click Interactive Samples -->
+            <div class="flex items-center justify-center gap-2 flex-wrap pt-2" onclick="event.stopPropagation()">
+              <span class="text-[11px] font-semibold text-slate-500">Demo Animations:</span>
+              <button type="button" onclick="loadSpriteDemoSample('runner')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30">
+                8-Bit Pixel Runner
+              </button>
+              <button type="button" onclick="loadSpriteDemoSample('coin')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30">
+                Gold Coin Spin
+              </button>
+              <button type="button" onclick="loadSpriteDemoSample('orb')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30">
+                Magic Energy Orb
+              </button>
+            </div>
+          </div>
+
+          <!-- Staged / Settings Box (Replicating Image 4 & 5) -->
+          <div id="spriteConfigContainer" class="hidden space-y-5">
+            <!-- Top Metadata Bar (Image 4 top line) -->
+            <div class="px-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs font-mono text-slate-300 flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span>File size: <strong id="spriteMetaSize" class="text-white">0 KiB</strong></span>
+                <span>width: <strong id="spriteMetaWidth" class="text-white">0px</strong></span>
+                <span>height: <strong id="spriteMetaHeight" class="text-white">0px</strong></span>
+                <span>frames: <strong id="spriteMetaFrames" class="text-white">0</strong></span>
+                <span>type: <strong id="spriteMetaType" class="text-white">gif</strong></span>
+                <span>length: <strong id="spriteMetaLength" class="text-white">00:00:00.00</strong></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="triggerSpriteFileSelect(event)" class="text-xs text-indigo-400 hover:text-indigo-300 font-sans font-semibold">
+                  <i class="fa-solid fa-repeat mr-1"></i>Change File
+                </button>
+                <button type="button" onclick="clearSpriteFile()" class="text-xs text-slate-500 hover:text-rose-400 font-sans">
+                  <i class="fa-solid fa-trash-can mr-1"></i>Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Two-Column Grid: Settings Controls (Image 4) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              <!-- Top Left: Tile alignment -->
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2.5">
+                <label class="text-xs font-bold text-white block">Tile alignment:</label>
+                <div class="space-y-1.5 text-xs text-slate-300">
+                  <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+                    <input type="radio" name="spriteAlignment" value="horizontal" onchange="onSpriteAlignmentChange(this.value)" class="accent-indigo-500">
+                    <i class="fa-solid fa-table-columns text-slate-400 text-sm"></i>
+                    <span>Stack horizontally</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+                    <input type="radio" name="spriteAlignment" value="vertical" onchange="onSpriteAlignmentChange(this.value)" class="accent-indigo-500">
+                    <i class="fa-solid fa-table-cells-large text-slate-400 text-sm"></i>
+                    <span>Stack vertically</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer hover:text-white font-semibold">
+                    <input type="radio" name="spriteAlignment" value="grid" checked onchange="onSpriteAlignmentChange(this.value)" class="accent-indigo-500">
+                    <i class="fa-solid fa-border-all text-indigo-400 text-sm"></i>
+                    <span>Custom grid</span>
+                  </label>
+                </div>
+                <div id="spriteGridOptions" class="pl-6 pt-1 space-y-1 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="text-slate-400">Columns:</span>
+                    <input type="number" id="spriteColumns" value="5" min="1" max="50" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                  </div>
+                  <p class="text-[11px] text-slate-500">Rows: auto</p>
+                </div>
+              </div>
+
+              <!-- Top Right: Margin around tiles -->
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-bold text-white">Margin around tiles:</label>
+                  <input type="number" id="spriteMargin" value="0" min="0" max="100" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                  <span class="text-xs text-slate-400">px</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  This value sets margin around each tile, so it will be double between tiles, e.g. 10px margin for each tile gives 20px between tiles. Adding double margin around the image will give equal distance between tiles and the outside edge and tile.
+                </p>
+                <div class="space-y-1 text-xs text-slate-300 pt-1">
+                  <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+                    <input type="radio" name="spriteMarginMode" value="double_outside" class="accent-indigo-500">
+                    <i class="fa-regular fa-square text-slate-400"></i>
+                    <span>Double margin around outside</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+                    <input type="radio" name="spriteMarginMode" value="no_outside" class="accent-indigo-500">
+                    <i class="fa-solid fa-arrows-to-dot text-slate-400"></i>
+                    <span>No margin around outside</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+                    <input type="radio" name="spriteMarginMode" value="normal" checked class="accent-indigo-500">
+                    <i class="fa-solid fa-expand text-slate-400"></i>
+                    <span>Standard margin</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Bottom Left: Tile size -->
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2.5">
+                <label class="text-xs font-bold text-white block">Tile size:</label>
+                <div class="space-y-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-left-right text-slate-400 text-xs w-4"></i>
+                    <span class="w-12 text-slate-400">Width:</span>
+                    <input type="number" id="spriteTileWidth" placeholder="(Empty = auto)" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                    <span class="text-[11px] text-slate-500">(Empty = auto)</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-up-down text-slate-400 text-xs w-4"></i>
+                    <span class="w-12 text-slate-400">Height:</span>
+                    <input type="number" id="spriteTileHeight" placeholder="(Empty = auto)" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                    <span class="text-[11px] text-slate-500">(Empty = auto)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Right: Ignore frames -->
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-bold text-white">Ignore frames:</label>
+                  <input type="text" id="spriteIgnoreFrames" placeholder="e.g. 1,3,5-8" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  Enter frame numbers to exclude from the sprite sheet. Use commas to separate individual frames and hyphens for ranges.<br>
+                  <span class="text-slate-500">Examples: "1,3,5" (ignore frames 1, 3, and 5), "4-9" (ignore frames 4 through 9), "1,5-8,12" (ignore frame 1, frames 5-8, and frame 12)</span>
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Output Format & Action Button (Image 5) -->
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-2.5">
+                <label class="text-xs font-bold text-white">Output format:</label>
+                <select id="spriteOutputFormat" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500 cursor-pointer">
+                  <option value="PNG" selected>PNG</option>
+                  <option value="GIF">GIF</option>
+                  <option value="JPG">JPG</option>
+                  <option value="BMP">BMP</option>
+                  <option value="WebP">WebP</option>
+                  <option value="AVIF">AVIF</option>
+                </select>
+              </div>
+              <button type="button" id="spriteRunBtn" onclick="runGifToSpriteSheet()" class="px-8 py-3 rounded-xl font-extrabold text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl shadow-indigo-600/35 flex items-center gap-2.5 transition-all hover:scale-105 cursor-pointer">
+                <i class="fa-solid fa-table-cells text-base"></i>
+                <span id="spriteRunBtnText">Convert to Sprite Sheet!</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Results View -->
+          <div id="spriteResultsContainer" class="hidden space-y-4 pt-2">
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider"><i class="fa-solid fa-circle-check mr-1 text-emerald-400"></i>Sprite Sheet Ready</span>
+                  <span id="spriteResultDimensionsBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#5046e6]/15 text-[#818cf8] border border-[#5046e6]/30">0 x 0 px</span>
+                </div>
+                <p id="spriteResultStatsSub" class="text-xs text-slate-400">0 frames • 0 KB</p>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="spriteDownloadBtn" onclick="downloadSpriteSheet()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#5046e6] hover:bg-[#4338ca] text-white shadow-md shadow-[#5046e6]/30 flex items-center gap-1.5 transition-all cursor-pointer">
+                  <i class="fa-solid fa-download"></i>
+                  <span>Download Sprite Sheet</span>
+                </button>
+                <button type="button" onclick="downloadSpriteSheetJson()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 border border-slate-700 cursor-pointer" title="Download TexturePacker/Godot JSON metadata">
+                  <i class="fa-solid fa-code"></i>
+                  <span>JSON Metadata</span>
+                </button>
+                <button type="button" onclick="copySpriteSheetToClipboard(this)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-copy"></i>
+                  <span>Copy Image</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Checkerboard Transparent Preview Canvas Container -->
+            <div class="w-full rounded-2xl border border-slate-800 bg-slate-950 bg-checkerboard p-6 flex items-center justify-center overflow-auto max-h-[600px] shadow-inner">
+              <img id="spriteResultPreviewImg" src="" alt="Sprite Sheet Preview" class="max-w-full h-auto object-contain rounded-lg shadow-2xl border border-slate-800/80">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
