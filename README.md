@@ -159,4 +159,7 @@ Icons: Font Awesome Free 7 (CC BY 4.0 / SIL OFL 1.1 / MIT). Utility CSS generate
 
 ## Licence
 
-EveryInk is not yet licensed. Choose a licence before distributing it.
+MIT — see [LICENSE](LICENSE).
+
+Bundled third-party assets keep their own licences: icons are Font Awesome Free 7 (CC BY 4.0 /
+SIL OFL 1.1 / MIT), and the utility CSS is generated from Tailwind CSS (MIT).
