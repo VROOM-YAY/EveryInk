@@ -15,15 +15,26 @@ export UV_PYTHON_INSTALL_DIR="$DATA/python"
 export UV_CACHE_DIR="$HOME/Library/Caches/EveryInk/uv"
 export PYTHONPATH="$RES/app/src"
 
+# CI has no one to click a dialog, and a blocking `osascript display alert` would wait forever.
+QUIET=0
+[ "${EVERYINK_NO_DIALOG:-}" = 1 ] && QUIET=1
+
 if [ "$(cat "$VENV/.everyink-version" 2>/dev/null)" != "$VERSION" ]; then
-    osascript -e 'display dialog "Setting up EveryInk. This happens once and needs the internet. It opens by itself when it is ready." with title "EveryInk" buttons {"OK"} default button "OK" giving up after 3600' >/dev/null 2>&1 &
-    NOTE=$!
+    NOTE=
+    if [ "$QUIET" = 0 ]; then
+        osascript -e 'display dialog "Setting up EveryInk. This happens once and needs the internet. It opens by itself when it is ready." with title "EveryInk" buttons {"OK"} default button "OK" giving up after 3600' >/dev/null 2>&1 &
+        NOTE=$!
+    fi
     if "$RES/uv" sync --frozen --no-install-project --project "$RES/app" >"$LOG" 2>&1; then
         echo "$VERSION" > "$VENV/.everyink-version"
     fi
-    kill "$NOTE" 2>/dev/null
+    [ -n "$NOTE" ] && kill "$NOTE" 2>/dev/null
     if [ "$(cat "$VENV/.everyink-version" 2>/dev/null)" != "$VERSION" ]; then
-        osascript -e "display alert \"EveryInk could not finish setting up.\" message \"Check the internet connection and open EveryInk again. Details: $LOG\" as critical" >/dev/null 2>&1
+        echo "EveryInk setup failed. Log: $LOG" >&2
+        tail -n 40 "$LOG" >&2 2>/dev/null
+        if [ "$QUIET" = 0 ]; then
+            osascript -e "display alert \"EveryInk could not finish setting up.\" message \"Check the internet connection and open EveryInk again. Details: $LOG\" as critical" >/dev/null 2>&1
+        fi
         exit 1
     fi
 fi

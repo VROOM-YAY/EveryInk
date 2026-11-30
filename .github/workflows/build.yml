@@ -60,7 +60,7 @@ jobs:
       - run: node packaging/check-size.mjs dist
       - name: Start the app's engine (first-start setup included)
         run: |
-          EVERYINK_PORT=8765 build/macos/EveryInk.app/Contents/MacOS/EveryInk --serve &
+          EVERYINK_PORT=8765 EVERYINK_NO_DIALOG=1 build/macos/EveryInk.app/Contents/MacOS/EveryInk --serve &
           for i in $(seq 1 120); do curl -fs http://127.0.0.1:8765/api/health && exit 0; sleep 5; done
           cat ~/Library/Application\ Support/EveryInk/setup.log; exit 1
       - uses: actions/upload-artifact@v4
